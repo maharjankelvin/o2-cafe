@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management - O2 Cafe Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-warning { color: #b71c1c; font-weight: bold; margin-bottom: 18px; }
+        .admin-section { margin-bottom: 32px; }
+        .admin-nav {
+            background: linear-gradient(135deg, #4caf50, #388e3c);
+            padding: 15px 0;
+            margin-bottom: 20px;
+            border-radius: 12px;
+        }
+        .admin-nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            margin: 0 5px;
+            border-radius: 6px;
+            transition: background 0.3s ease;
+        }
+        .admin-nav a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .admin-nav a.active {
+            background: rgba(255,255,255,0.3);
+            font-weight: bold;
+        }
+        .employee-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 15px;
+        }
+        .employee-item {
+            background: #f9f9f9;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #4caf50;
+        }
+        .employee-item h4 {
+            margin: 0 0 5px 0;
+            color: #2e7d32;
+        }
+        .employee-item p {
+            margin: 2px 0;
+            color: #666;
+        }
+        .btn-group {
+            margin-top: 10px;
+        }
+        .btn-edit {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .btn-remove {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-edit:hover {
+            background: #1976d2;
+        }
+        .btn-remove:hover {
+            background: #d32f2f;
+        }
+        .form-section {
+            background: linear-gradient(135deg, #e8f5e8, #f1f8e9);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="admin-dashboard.html">← Admin Dashboard</a>
+        <a href="index.html">Main App</a>
+        <a href="#" onclick="logout()" style="color: #ff5722;">Logout</a>
+    </nav>
+
+    <div class="admin-nav" style="text-align: center;">
+        <a href="admin-employees.html" class="active">👥 Employees</a>
+        <a href="admin-menu.html">🍽️ Menu</a>
+        <a href="admin-orders.html">📋 Orders</a>
+        <a href="admin-data.html">💾 Data</a>
+    </div>
+
+    <div class="container" id="admin-container">
+        <h1>Employee Management</h1>
+        <div class="admin-warning">Manage employee records for the O2 Cafe system.</div>
+
+        <div class="form-section">
+            <h2>Add/Edit Employee</h2>
+            <form id="admin-employee-form" style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:15px;align-items:end;">
+                <div>
+                    <label for="admin-employee-name">Full Name</label>
+                    <input type="text" id="admin-employee-name" placeholder="Enter full name" required>
+                </div>
+                <div>
+                    <label for="admin-employee-phone">Phone Number</label>
+                    <input type="tel" id="admin-employee-phone" placeholder="Enter phone number" required>
+                </div>
+                <div>
+                    <label for="admin-employee-email">Email Address</label>
+                    <input type="email" id="admin-employee-email" placeholder="Enter email address" required>
+                </div>
+                <button type="submit" id="submit-btn">Add Employee</button>
+            </form>
+        </div>
+
+        <div class="admin-section">
+            <h2>Employee List</h2>
+            <div id="admin-employee-list" class="employee-list">
+                <p>Loading employees...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check admin authentication
+        if (sessionStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'admin-dashboard.html';
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                sessionStorage.removeItem('adminLoggedIn');
+                window.location.href = 'admin-dashboard.html';
+            }
+        }
+
+        // Employee management functions
+        function renderAdminEmployeeList() {
+            const listDiv = document.getElementById('admin-employee-list');
+            if (!listDiv) return;
+            const employees = JSON.parse(localStorage.getItem('employees')||'[]');
+            if (employees.length === 0) {
+                listDiv.innerHTML = '<p style="text-align:center;color:#666;padding:20px;">No employees found. Add your first employee above.</p>';
+                return;
+            }
+            listDiv.innerHTML = employees.map((emp, idx) =>
+                `<div class="employee-item">
+                    <h4>${emp.name}</h4>
+                    <p><strong>📧 Email:</strong> ${emp.email}</p>
+                    <p><strong>📱 Phone:</strong> ${emp.phone}</p>
+                    <div class="btn-group">
+                        <button data-idx="${idx}" class="btn-edit edit-employee">✏️ Edit</button>
+                        <button data-idx="${idx}" class="btn-remove remove-employee">🗑️ Remove</button>
+                    </div>
+                </div>`
+            ).join('');
+            
+            // Add event listeners
+            listDiv.querySelectorAll('.remove-employee').forEach(btn => {
+                btn.onclick = function() {
+                    if(confirm('Are you sure you want to remove this employee?')) {
+                        employees.splice(parseInt(this.getAttribute('data-idx')), 1);
+                        localStorage.setItem('employees', JSON.stringify(employees));
+                        renderAdminEmployeeList();
+                    }
+                };
+            });
+            
+            listDiv.querySelectorAll('.edit-employee').forEach(btn => {
+                btn.onclick = function() {
+                    const idx = parseInt(this.getAttribute('data-idx'));
+                    const emp = employees[idx];
+                    document.getElementById('admin-employee-name').value = emp.name;
+                    document.getElementById('admin-employee-phone').value = emp.phone;
+                    document.getElementById('admin-employee-email').value = emp.email;
+                    document.getElementById('admin-employee-form').setAttribute('data-edit', idx);
+                    document.getElementById('submit-btn').textContent = 'Update Employee';
+                    document.getElementById('admin-employee-form').scrollIntoView({behavior:'smooth'});
+                };
+            });
+        }
+
+        // Form submission
+        document.getElementById('admin-employee-form').onsubmit = function(e) {
+            e.preventDefault();
+            const name = document.getElementById('admin-employee-name').value.trim();
+            const phone = document.getElementById('admin-employee-phone').value.trim();
+            const email = document.getElementById('admin-employee-email').value.trim();
+            let employees = JSON.parse(localStorage.getItem('employees')||'[]');
+            const editIdx = this.getAttribute('data-edit');
+            
+            if(editIdx !== null && editIdx !== undefined && editIdx !== '') {
+                employees[parseInt(editIdx)] = {name, phone, email};
+                this.removeAttribute('data-edit');
+                document.getElementById('submit-btn').textContent = 'Add Employee';
+            } else {
+                employees.push({name, phone, email});
+            }
+            
+            localStorage.setItem('employees', JSON.stringify(employees));
+            this.reset();
+            renderAdminEmployeeList();
+            
+            // Show success message
+            const btn = document.getElementById('submit-btn');
+            const originalText = btn.textContent;
+            btn.textContent = '✅ Saved!';
+            btn.style.background = '#4caf50';
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '';
+            }, 2000);
+        };
+
+        // Initialize
+        renderAdminEmployeeList();
+    </script>
+</body>
+</html>

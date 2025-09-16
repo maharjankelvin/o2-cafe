@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Entry - Food Order App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="orders.html">Orders</a>
+        <a href="history.html">Order History</a>
+        <a href="reports.html">Reports</a>
+    </nav>
+    <div class="container order-entry-card">
+        <h1>Order Entry</h1>
+        <form id="order-form" class="vertical-form">
+            <div class="form-section">
+                <label for="employee-search"><b>Employee :</b></label>
+                <input type="text" id="employee-search" placeholder="Search employee..." autocomplete="off">
+                <select id="employee-select" required size="5"></select>
+                <div id="employee-details" class="employee-details"></div>
+            </div>
+            <div class="form-section">
+                <label for="food-search"><b>Food items :</b></label>
+                <input type="text" id="food-search" placeholder="Search food item..." autocomplete="off">
+                <div id="food-list-space">
+                    <ul id="food-menu" class="food-list" style="display:none;"></ul>
+                </div>
+            </div>
+            <div class="totals" style="margin:18px 0 0 0;">
+                <span style="font-weight:bold; font-size: 1.1em;">Total: Rs.<span id="total">0.00</span></span>
+            </div>
+            <div class="form-section">
+                <label for="payment-method"><b>Payment method :</b></label>
+                <select id="payment-method" required>
+                    <option value="">Select</option>
+                    <option value="cash">Cash</option>
+                    <option value="credit">Credit</option>
+                    <option value="bank">Bank Transfer</option>
+                </select>
+            </div>
+            <div class="form-actions vertical-actions">
+                <button type="submit">Submit Order</button>
+                <button type="button" id="clear-all" class="clear-btn">Clear All</button>
+            </div>
+        </form>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

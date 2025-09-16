@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Management - O2 Cafe Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-warning { color: #b71c1c; font-weight: bold; margin-bottom: 18px; }
+        .admin-section { margin-bottom: 32px; }
+        .admin-nav {
+            background: linear-gradient(135deg, #607d8b, #455a64);
+            padding: 15px 0;
+            margin-bottom: 20px;
+            border-radius: 12px;
+        }
+        .admin-nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            margin: 0 5px;
+            border-radius: 6px;
+            transition: background 0.3s ease;
+        }
+        .admin-nav a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .admin-nav a.active {
+            background: rgba(255,255,255,0.3);
+            font-weight: bold;
+        }
+        .data-section {
+            background: linear-gradient(135deg, #eceff1, #cfd8dc);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+        .btn-export {
+            background: linear-gradient(135deg, #4caf50, #388e3c);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+        .btn-export:hover {
+            background: linear-gradient(135deg, #388e3c, #2e7d32);
+            transform: translateY(-2px);
+        }
+        .btn-import {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+        .btn-import:hover {
+            background: linear-gradient(135deg, #f57c00, #ef6c00);
+            transform: translateY(-2px);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            transform: translateY(-2px);
+        }
+        .file-input {
+            margin: 15px 0;
+            padding: 10px;
+            border: 2px dashed #607d8b;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        .status-success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #4caf50;
+        }
+        .status-error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #f44336;
+        }
+        .data-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #455a64;
+        }
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="admin-dashboard.html">← Admin Dashboard</a>
+        <a href="index.html">Main App</a>
+        <a href="#" onclick="logout()" style="color: #ff5722;">Logout</a>
+    </nav>
+
+    <div class="admin-nav" style="text-align: center;">
+        <a href="admin-employees.html">👥 Employees</a>
+        <a href="admin-menu.html">🍽️ Menu</a>
+        <a href="admin-orders.html">📋 Orders</a>
+        <a href="admin-data.html" class="active">💾 Data</a>
+    </div>
+
+    <div class="container" id="admin-container">
+        <h1>Data Management</h1>
+        <div class="admin-warning">Export data for backup or import data to restore system state.</div>
+
+        <div class="data-section">
+            <h2>📊 Current Data Overview</h2>
+            <div class="data-stats" id="data-stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="employee-count">0</div>
+                    <div class="stat-label">Employees</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="menu-count">0</div>
+                    <div class="stat-label">Menu Items</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="order-count">0</div>
+                    <div class="stat-label">Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="data-size">0 KB</div>
+                    <div class="stat-label">Storage Used</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="data-section">
+            <h2>📤 Export Data</h2>
+            <p>Export all system data in different formats for backup purposes.</p>
+            <button onclick="exportToCSV()" class="btn-export">📊 Export to Separate CSV Files</button>
+            <button onclick="exportToExcel()" class="btn-export">📋 Export to Excel (.xlsx)</button>
+            <button onclick="exportToJSON()" class="btn-export">📋 Export to JSON</button>
+        </div>
+
+        <div class="data-section">
+            <h2>📥 Import Data</h2>
+            <p>Import data from JSON format to restore system state. <strong>Warning:</strong> This will replace existing data.</p>
+            <div class="file-input">
+                <input type="file" id="import-file" accept=".json" style="margin: 10px;">
+                <br>
+                <button onclick="importFromJSON()" class="btn-import">📥 Import from JSON</button>
+            </div>
+        </div>
+
+        <div class="data-section">
+            <h2>🗑️ Data Management</h2>
+            <p style="color: #d32f2f;"><strong>Danger Zone:</strong> These actions cannot be undone!</p>
+            <button onclick="clearAllOrders()" class="btn-danger">🗑️ Clear All Orders</button>
+            <button onclick="resetAllData()" class="btn-danger">⚠️ Reset All Data</button>
+        </div>
+
+        <div id="status-message"></div>
+    </div>
+
+    <script>
+        // Check admin authentication
+        if (sessionStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'admin-dashboard.html';
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                sessionStorage.removeItem('adminLoggedIn');
+                window.location.href = 'admin-dashboard.html';
+            }
+        }
+
+        // Calculate storage size
+        function getStorageSize() {
+            let total = 0;
+            for (let key in localStorage) {
+                if (localStorage.hasOwnProperty(key)) {
+                    total += localStorage[key].length;
+                }
+            }
+            return (total / 1024).toFixed(2); // Convert to KB
+        }
+
+        // Update data statistics
+        function updateDataStats() {
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const menu = JSON.parse(localStorage.getItem('menu') || '[]');
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+
+            document.getElementById('employee-count').textContent = employees.length;
+            document.getElementById('menu-count').textContent = menu.length;
+            document.getElementById('order-count').textContent = orders.length;
+            document.getElementById('data-size').textContent = getStorageSize() + ' KB';
+        }
+
+        // Show status message
+        function showStatus(message, isError = false) {
+            const statusDiv = document.getElementById('status-message');
+            statusDiv.innerHTML = `<div class="status-message ${isError ? 'status-error' : 'status-success'}">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        // Export to CSV
+        function exportToCSV() {
+            try {
+                // Prepare data
+                const employees = JSON.parse(localStorage.getItem('employees')||'[]');
+                const menu = JSON.parse(localStorage.getItem('menu')||'[]');
+                const orders = JSON.parse(localStorage.getItem('orders')||'[]');
+                const dateStr = new Date().toISOString().split('T')[0];
+                
+                // Function to download a CSV file
+                function downloadCSV(content, filename) {
+                    const BOM = '\uFEFF'; // UTF-8 BOM for proper encoding
+                    const blob = new Blob([BOM + content], {type:'text/csv;charset=utf-8'});
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                }
+                
+                // Employees CSV
+                let employeeCSV = 'Name,Phone,Email\n';
+                employees.forEach(emp => {
+                    employeeCSV += `"${emp.name}","${emp.phone}","${emp.email}"\n`;
+                });
+                
+                // Menu CSV
+                let menuCSV = 'Item Name,Price (Rs.)\n';
+                menu.forEach(item => {
+                    menuCSV += `"${item.name}","${item.price}"\n`;
+                });
+                
+                // Orders CSV
+                let ordersCSV = 'Date,Employee Name,Employee Email,Employee Phone,Items,Total,Payment Method\n';
+                orders.forEach(order => {
+                    const date = new Date(order.timestamp).toLocaleString();
+                    const items = order.items.map(i=>`${i.qty}x ${i.name} (Rs.${i.price})`).join('; ');
+                    ordersCSV += `"${date}","${order.employee.name}","${order.employee.email}","${order.employee.phone}","${items}","${order.total}","${order.payment}"\n`;
+                });
+                
+                // Download separate files with a small delay between each
+                downloadCSV(employeeCSV, `o2cafe_employees_${dateStr}.csv`);
+                
+                setTimeout(() => {
+                    downloadCSV(menuCSV, `o2cafe_menu_${dateStr}.csv`);
+                }, 300);
+                
+                setTimeout(() => {
+                    downloadCSV(ordersCSV, `o2cafe_orders_${dateStr}.csv`);
+                }, 600);
+                
+                showStatus('✅ Data exported successfully to 3 separate CSV files: employees, menu, and orders!');
+            } catch (error) {
+                showStatus('❌ Error exporting to CSV: ' + error.message, true);
+            }
+        }
+
+        // Export to Excel (proper XLSX format)
+        function exportToExcel() {
+            try {
+                // Import SheetJS library dynamically for Excel export
+                if (typeof XLSX === 'undefined') {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+                    script.onload = function() {
+                        generateExcelFile();
+                    };
+                    script.onerror = function() {
+                        // Fallback to simple Excel XML if library fails to load
+                        generateSimpleExcelFile();
+                    };
+                    document.head.appendChild(script);
+                } else {
+                    generateExcelFile();
+                }
+            } catch (error) {
+                showStatus('❌ Error exporting to Excel: ' + error.message, true);
+            }
+        }
+
+        function generateExcelFile() {
+            try {
+                const employees = JSON.parse(localStorage.getItem('employees')||'[]');
+                const menu = JSON.parse(localStorage.getItem('menu')||'[]');
+                const orders = JSON.parse(localStorage.getItem('orders')||'[]');
+
+                // Create workbook
+                const wb = XLSX.utils.book_new();
+
+                // Employees sheet
+                const empData = [['Name', 'Phone', 'Email']];
+                employees.forEach(emp => {
+                    empData.push([emp.name, emp.phone, emp.email]);
+                });
+                const empWS = XLSX.utils.aoa_to_sheet(empData);
+                XLSX.utils.book_append_sheet(wb, empWS, 'Employees');
+
+                // Menu sheet
+                const menuData = [['Item Name', 'Price (Rs.)']];
+                menu.forEach(item => {
+                    menuData.push([item.name, item.price]);
+                });
+                const menuWS = XLSX.utils.aoa_to_sheet(menuData);
+                XLSX.utils.book_append_sheet(wb, menuWS, 'Menu');
+
+                // Orders sheet
+                const orderData = [['Date', 'Employee Name', 'Employee Email', 'Employee Phone', 'Items', 'Total', 'Payment Method']];
+                orders.forEach(order => {
+                    const date = new Date(order.timestamp).toLocaleString();
+                    const items = order.items.map(i=>`${i.qty}x ${i.name} (Rs.${i.price})`).join('; ');
+                    orderData.push([date, order.employee.name, order.employee.email, order.employee.phone, items, order.total, order.payment]);
+                });
+                const orderWS = XLSX.utils.aoa_to_sheet(orderData);
+                XLSX.utils.book_append_sheet(wb, orderWS, 'Orders');
+
+                // Save file
+                XLSX.writeFile(wb, `o2cafe_data_${new Date().toISOString().split('T')[0]}.xlsx`);
+                showStatus('✅ Data exported successfully to Excel (.xlsx)!');
+            } catch (error) {
+                showStatus('❌ Error creating Excel file: ' + error.message, true);
+                generateSimpleExcelFile();
+            }
+        }
+
+        function generateSimpleExcelFile() {
+            try {
+                const employees = JSON.parse(localStorage.getItem('employees')||'[]');
+                const menu = JSON.parse(localStorage.getItem('menu')||'[]');
+                const orders = JSON.parse(localStorage.getItem('orders')||'[]');
+
+                // Create simple Excel-compatible XML
+                let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+                xml += '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n';
+                
+                // Employees worksheet
+                xml += '<Worksheet ss:Name="Employees">\n<Table>\n';
+                xml += '<Row><Cell><Data ss:Type="String">Name</Data></Cell><Cell><Data ss:Type="String">Phone</Data></Cell><Cell><Data ss:Type="String">Email</Data></Cell></Row>\n';
+                employees.forEach(emp => {
+                    xml += `<Row><Cell><Data ss:Type="String">${emp.name}</Data></Cell><Cell><Data ss:Type="String">${emp.phone}</Data></Cell><Cell><Data ss:Type="String">${emp.email}</Data></Cell></Row>\n`;
+                });
+                xml += '</Table>\n</Worksheet>\n';
+
+                // Menu worksheet
+                xml += '<Worksheet ss:Name="Menu">\n<Table>\n';
+                xml += '<Row><Cell><Data ss:Type="String">Item Name</Data></Cell><Cell><Data ss:Type="String">Price (Rs.)</Data></Cell></Row>\n';
+                menu.forEach(item => {
+                    xml += `<Row><Cell><Data ss:Type="String">${item.name}</Data></Cell><Cell><Data ss:Type="Number">${item.price}</Data></Cell></Row>\n`;
+                });
+                xml += '</Table>\n</Worksheet>\n';
+
+                // Orders worksheet
+                xml += '<Worksheet ss:Name="Orders">\n<Table>\n';
+                xml += '<Row><Cell><Data ss:Type="String">Date</Data></Cell><Cell><Data ss:Type="String">Employee Name</Data></Cell><Cell><Data ss:Type="String">Employee Email</Data></Cell><Cell><Data ss:Type="String">Employee Phone</Data></Cell><Cell><Data ss:Type="String">Items</Data></Cell><Cell><Data ss:Type="String">Total</Data></Cell><Cell><Data ss:Type="String">Payment Method</Data></Cell></Row>\n';
+                orders.forEach(order => {
+                    const date = new Date(order.timestamp).toLocaleString();
+                    const items = order.items.map(i=>`${i.qty}x ${i.name} (Rs.${i.price})`).join('; ');
+                    xml += `<Row><Cell><Data ss:Type="String">${date}</Data></Cell><Cell><Data ss:Type="String">${order.employee.name}</Data></Cell><Cell><Data ss:Type="String">${order.employee.email}</Data></Cell><Cell><Data ss:Type="String">${order.employee.phone}</Data></Cell><Cell><Data ss:Type="String">${items}</Data></Cell><Cell><Data ss:Type="Number">${order.total}</Data></Cell><Cell><Data ss:Type="String">${order.payment}</Data></Cell></Row>\n`;
+                });
+                xml += '</Table>\n</Worksheet>\n';
+                
+                xml += '</Workbook>';
+
+                const blob = new Blob([xml], {type:'application/vnd.ms-excel'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `o2cafe_data_${new Date().toISOString().split('T')[0]}.xls`;
+                a.click();
+                URL.revokeObjectURL(url);
+
+                showStatus('✅ Data exported successfully to Excel (.xls)!');
+            } catch (error) {
+                showStatus('❌ Error creating Excel file: ' + error.message, true);
+            }
+        }
+
+        // Export to JSON
+        function exportToJSON() {
+            try {
+                const data = {
+                    employees: JSON.parse(localStorage.getItem('employees') || '[]'),
+                    menu: JSON.parse(localStorage.getItem('menu') || '[]'),
+                    orders: JSON.parse(localStorage.getItem('orders') || '[]'),
+                    exportDate: new Date().toISOString()
+                };
+
+                const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `o2cafe_data_${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                showStatus('✅ Data exported successfully to JSON!');
+            } catch (error) {
+                showStatus('❌ Error exporting to JSON: ' + error.message, true);
+            }
+        }
+
+        // Import from JSON
+        function importFromJSON() {
+            const fileInput = document.getElementById('import-file');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showStatus('❌ Please select a JSON file to import.', true);
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (confirm('This will replace ALL existing data. Are you sure you want to continue?')) {
+                        localStorage.setItem('employees', JSON.stringify(data.employees || []));
+                        localStorage.setItem('menu', JSON.stringify(data.menu || []));
+                        localStorage.setItem('orders', JSON.stringify(data.orders || []));
+                        
+                        updateDataStats();
+                        showStatus('✅ Data imported successfully!');
+                        fileInput.value = '';
+                    }
+                } catch (error) {
+                    showStatus('❌ Error importing data: Invalid JSON format.', true);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Clear all orders
+        function clearAllOrders() {
+            if (confirm('Are you sure you want to delete ALL orders? This cannot be undone!')) {
+                localStorage.setItem('orders', '[]');
+                updateDataStats();
+                showStatus('✅ All orders have been cleared.');
+            }
+        }
+
+        // Reset all data
+        function resetAllData() {
+            if (confirm('This will delete ALL data (employees, menu, orders). Are you absolutely sure?')) {
+                if (confirm('This is your final warning. All data will be permanently lost!')) {
+                    localStorage.removeItem('employees');
+                    localStorage.removeItem('menu');
+                    localStorage.removeItem('orders');
+                    updateDataStats();
+                    showStatus('✅ All data has been reset.');
+                }
+            }
+        }
+
+        // Initialize
+        updateDataStats();
+    </script>
+</body>
+</html>

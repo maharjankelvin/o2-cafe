@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redirecting to Admin Dashboard...</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .redirect-container {
+            text-align: center;
+            padding: 60px 20px;
+            max-width: 600px;
+            margin: 50px auto;
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .redirect-message {
+            font-size: 1.3em;
+            color: #1565c0;
+            margin-bottom: 30px;
+        }
+        .loading-spinner {
+            margin: 20px auto;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e3f2fd;
+            border-top: 4px solid #2196f3;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .manual-link {
+            margin-top: 30px;
+        }
+        .manual-link a {
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .manual-link a:hover {
+            background: linear-gradient(135deg, #1976d2, #1565c0);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="redirect-container">
+            <h1>🔄 Admin Panel Moved</h1>
+            <div class="redirect-message">
+                The admin panel has been reorganized into separate pages for better management.
+                You're being redirected to the new admin dashboard...
+            </div>
+            <div class="loading-spinner"></div>
+            <div class="manual-link">
+                <a href="admin-dashboard.html">Go to Admin Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-redirect after 3 seconds
+        setTimeout(() => {
+            window.location.href = 'admin-dashboard.html';
+        }, 3000);
+    </script>
+</body>
+</html>
+    <nav class="navbar">
+        <a href="index.html">← Back to Main</a>
+        <a href="#admin-employee-section" onclick="scrollToSection('admin-employee-section')">Manage Employees</a>
+        <a href="#admin-food-section" onclick="scrollToSection('admin-food-section')">Manage Menu</a>
+        <a href="#admin-order-section" onclick="scrollToSection('admin-order-section')">View Orders</a>
+        <a href="#" onclick="logout()" style="color: #ff5722;">Logout</a>
+    </nav>
+    <div class="container" id="admin-container" style="display:none;">
+        <h1>Admin Panel</h1>
+        <div class="admin-warning">Warning: This page is for admin use only. Do not share the URL.</div>
+        <div class="admin-section" id="admin-employee-section">
+            <h2>Manage Employees</h2>
+            <form id="admin-employee-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <input type="text" id="admin-employee-name" placeholder="Name" required>
+                <input type="tel" id="admin-employee-phone" placeholder="Phone" required>
+                <input type="email" id="admin-employee-email" placeholder="Email" required>
+                <button type="submit">Add Employee</button>
+            </form>
+            <div id="admin-employee-list"></div>
+        </div>
+        <div class="admin-section" id="admin-food-section">
+            <h2>Manage Food Menu</h2>
+            <form id="admin-food-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <input type="text" id="admin-food-name" placeholder="Food Name" required>
+                <input type="number" id="admin-food-price" placeholder="Price" min="0" step="0.01" required>
+                <button type="submit">Add Item</button>
+            </form>
+            <div id="admin-food-list"></div>
+        </div>
+        <div class="admin-section" id="admin-order-section">
+            <h2>Manage Orders</h2>
+            <div id="admin-order-list"></div>
+        </div>
+        <div class="admin-section" id="admin-export-section">
+            <h2>Export Data</h2>
+            <button id="export-xlsx">Export All Data to Excel (.xlsx)</button>
+        </div>
+    </div>
+    <div id="admin-login" style="max-width:400px;margin:80px auto;padding:32px 24px;background:#fff;border-radius:10px;box-shadow:0 2px 12px #0001;text-align:center;">
+        <h2>Admin Login</h2>
+        <input type="password" id="admin-pass" placeholder="Enter admin password" style="width:90%;padding:10px;margin:18px 0 12px 0;font-size:1.1em;">
+        <br>
+        <button id="admin-login-btn">Login</button>
+        <div id="admin-login-msg" style="color:#b71c1c;margin-top:10px;"></div>
+    </div>
+    <script src="app.js"></script>
+    <script>
+    // Simple password auth (change password below!)
+    const ADMIN_PASSWORD = 'admin123'; // CHANGE THIS!
+    document.getElementById('admin-login-btn').onclick = function() {
+        const pass = document.getElementById('admin-pass').value;
+        if (pass === ADMIN_PASSWORD) {
+            document.getElementById('admin-login').style.display = 'none';
+            document.getElementById('admin-container').style.display = '';
+            renderAdminEmployeeList();
+            renderAdminFoodList();
+            renderAdminOrderList();
+        } else {
+            document.getElementById('admin-login-msg').textContent = 'Incorrect password.';
+        }
+    };
+    function renderAdminEmployeeList() {
+        const listDiv = document.getElementById('admin-employee-list');
+        if (!listDiv) return;
+        const employees = JSON.parse(localStorage.getItem('employees')||'[]');
+        if (employees.length === 0) {
+            listDiv.innerHTML = '<p>No employees found.</p>';
+            return;
+        }
+        listDiv.innerHTML = '<ul>' + employees.map((emp, idx) =>
+            `<li><b>${emp.name}</b> (${emp.email}, ${emp.phone}) <button data-idx="${idx}" class="edit-employee">Edit</button> <button data-idx="${idx}" class="remove-employee">Remove</button></li>`
+        ).join('') + '</ul>';
+        listDiv.querySelectorAll('.remove-employee').forEach(btn => {
+            btn.onclick = function() {
+                if(confirm('Remove this employee?')) {
+                    employees.splice(parseInt(this.getAttribute('data-idx')), 1);
+                    localStorage.setItem('employees', JSON.stringify(employees));
+                    renderAdminEmployeeList();
+                }
+            };
+        });
+        listDiv.querySelectorAll('.edit-employee').forEach(btn => {
+            btn.onclick = function() {
+                const idx = parseInt(this.getAttribute('data-idx'));
+                const emp = employees[idx];
+                document.getElementById('admin-employee-name').value = emp.name;
+                document.getElementById('admin-employee-phone').value = emp.phone;
+                document.getElementById('admin-employee-email').value = emp.email;
+                document.getElementById('admin-employee-form').setAttribute('data-edit', idx);
+                document.getElementById('admin-employee-form').scrollIntoView({behavior:'smooth'});
+            };
+        });
+    }
+    function getAdminMenu() {
+        return JSON.parse(localStorage.getItem('menu') || 'null') || (window.FOOD_MENU || []);
+    }
+    function setAdminMenu(menu) {
+        localStorage.setItem('menu', JSON.stringify(menu));
+        window.FOOD_MENU = menu;
+    }
+    function renderAdminFoodList() {
+        const listDiv = document.getElementById('admin-food-list');
+        if (!listDiv) return;
+        const menu = getAdminMenu();
+        if (!menu.length) {
+            listDiv.innerHTML = '<p>No food items found.</p>';
+            return;
+        }
+        listDiv.innerHTML = '<ul>' + menu.map((item, idx) =>
+            `<li><b>${item.name}</b> (Rs.${item.price.toFixed(2)}) <button data-idx="${idx}" class="edit-food">Edit</button> <button data-idx="${idx}" class="remove-food">Remove</button></li>`
+        ).join('') + '</ul>';
+        listDiv.querySelectorAll('.remove-food').forEach(btn => {
+            btn.onclick = function() {
+                if(confirm('Remove this food item?')) {
+                    menu.splice(parseInt(this.getAttribute('data-idx')), 1);
+                    setAdminMenu(menu);
+                    renderAdminFoodList();
+                }
+            };
+        });
+        listDiv.querySelectorAll('.edit-food').forEach(btn => {
+            btn.onclick = function() {
+                const idx = parseInt(this.getAttribute('data-idx'));
+                const item = menu[idx];
+                document.getElementById('admin-food-name').value = item.name;
+                document.getElementById('admin-food-price').value = item.price;
+                document.getElementById('admin-food-form').setAttribute('data-edit', idx);
+                document.getElementById('admin-food-form').scrollIntoView({behavior:'smooth'});
+            };
+        });
+    }
+    function renderAdminOrderList() {
+        const listDiv = document.getElementById('admin-order-list');
+        if (!listDiv) return;
+        const orders = JSON.parse(localStorage.getItem('orders')||'[]');
+        if (orders.length === 0) {
+            listDiv.innerHTML = '<p>No orders found.</p>';
+            return;
+        }
+        listDiv.innerHTML = orders.map((order, idx) => {
+            const date = new Date(order.timestamp);
+            const itemsList = order.items.map(i => `${i.qty} × ${i.name} (Rs.${i.price.toFixed(2)})`).join('<br>');
+            return `<div class="order-card" style="margin-bottom:18px;">
+                <div><strong>${date.toLocaleString()}</strong></div>
+                <div>Employee: ${order.employee.name} (${order.employee.email}, ${order.employee.phone})</div>
+                <div>Items:<br>${itemsList}</div>
+                <div>Subtotal: Rs.${order.subtotal.toFixed(2)}, Tax: Rs.${order.tax.toFixed(2)}, <strong>Total: Rs.${order.total.toFixed(2)}</strong></div>
+                <div>Payment: ${order.payment.charAt(0).toUpperCase() + order.payment.slice(1)}</div>
+                <button data-idx="${idx}" class="remove-order" style="margin-top:8px;background:#e53935;">Delete Order</button>
+            </div>`;
+        }).join('');
+        listDiv.querySelectorAll('.remove-order').forEach(btn => {
+            btn.onclick = function() {
+                if(confirm('Delete this order?')) {
+                    const orders = JSON.parse(localStorage.getItem('orders')||'[]');
+                    orders.splice(parseInt(this.getAttribute('data-idx')), 1);
+                    localStorage.setItem('orders', JSON.stringify(orders));
+                    renderAdminOrderList();
+                }
+            };
+        });
+    }
+    function exportToExcel() {
+        // Prepare data
+        const employees = JSON.parse(localStorage.getItem('employees')||'[]');
+        const menu = JSON.parse(localStorage.getItem('menu')||'[]');
+        const orders = JSON.parse(localStorage.getItem('orders')||'[]');
+        // Build CSVs for each sheet
+        function toCSV(arr, columns) {
+            return [columns.join(','), ...arr.map(obj => columns.map(col => '"'+(obj[col]!==undefined?obj[col]:'')+'"').join(','))].join('\r\n');
+        }
+        // Employees
+        const empCols = ['name','phone','email'];
+        const empCSV = toCSV(employees, empCols);
+        // Menu
+        const menuCols = ['name','price'];
+        const menuCSV = toCSV(menu, menuCols);
+        // Orders (flattened)
+        const orderCols = ['date','employee_name','employee_email','employee_phone','items','subtotal','tax','total','payment'];
+        const orderRows = orders.map(o => ({
+            date: new Date(o.timestamp).toLocaleString(),
+            employee_name: o.employee.name,
+            employee_email: o.employee.email,
+            employee_phone: o.employee.phone,
+            items: o.items.map(i=>`${i.qty}x${i.name}($${i.price})`).join('; '),
+            subtotal: o.subtotal,
+            tax: o.tax,
+            total: o.total,
+            payment: o.payment
+        }));
+        const orderCSV = toCSV(orderRows, orderCols);
+        // Build a simple xlsx file (multi-sheet) using data URIs (no libs)
+        // We'll use the "Excel XML Spreadsheet 2003" format for compatibility
+        function sheetXML(name, csv) {
+            const rows = csv.split(/\r?\n/).map(r=>'<Row>'+r.split(',').map(c=>'<Cell><Data ss:Type="String">'+c.replace(/"/g,'')+'</Data></Cell>').join('')+'</Row>').join('');
+            return `<Worksheet ss:Name="${name}"><Table>${rows}</Table></Worksheet>`;
+        }
+        const xml = `<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><DocumentProperties xmlns="urn:schemas-microsoft-com:office:office"><Author>FoodOrderApp</Author></DocumentProperties>${sheetXML('Employees',empCSV)}${sheetXML('Menu',menuCSV)}${sheetXML('Orders',orderCSV)}</Workbook>`;
+        const blob = new Blob([xml], {type:'application/vnd.ms-excel'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'food_order_data.xlsx';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+    document.getElementById('export-xlsx').onclick = exportToExcel;
+    // Show order management after login
+    const origLogin3 = document.getElementById('admin-login-btn').onclick;
+    document.getElementById('admin-login-btn').onclick = function() {
+        const pass = document.getElementById('admin-pass').value;
+        if (pass === ADMIN_PASSWORD) {
+            document.getElementById('admin-login').style.display = 'none';
+            document.getElementById('admin-container').style.display = '';
+            renderAdminEmployeeList();
+            renderAdminFoodList();
+            renderAdminOrderList();
+        } else {
+            document.getElementById('admin-login-msg').textContent = 'Incorrect password.';
+        }
+    };
+    document.getElementById('admin-employee-form').onsubmit = function(e) {
+        e.preventDefault();
+        const name = document.getElementById('admin-employee-name').value.trim();
+        const phone = document.getElementById('admin-employee-phone').value.trim();
+        const email = document.getElementById('admin-employee-email').value.trim();
+        let employees = JSON.parse(localStorage.getItem('employees')||'[]');
+        const editIdx = this.getAttribute('data-edit');
+        if(editIdx !== null && editIdx !== undefined && editIdx !== '') {
+            employees[parseInt(editIdx)] = {name, phone, email};
+            this.removeAttribute('data-edit');
+        } else {
+            employees.push({name, phone, email});
+        }
+        localStorage.setItem('employees', JSON.stringify(employees));
+        this.reset();
+        renderAdminEmployeeList();
+    };
+    document.getElementById('admin-food-form').onsubmit = function(e) {
+        e.preventDefault();
+        const name = document.getElementById('admin-food-name').value.trim();
+        const price = parseFloat(document.getElementById('admin-food-price').value);
+        let menu = getAdminMenu();
+        const editIdx = this.getAttribute('data-edit');
+        if(editIdx !== null && editIdx !== undefined && editIdx !== '') {
+            menu[parseInt(editIdx)] = {name, price};
+            this.removeAttribute('data-edit');
+        } else {
+            menu.push({name, price});
+        }
+        setAdminMenu(menu);
+        this.reset();
+        renderAdminFoodList();
+    };
+
+    // Navigation helper functions
+    function scrollToSection(sectionId) {
+        document.getElementById(sectionId).scrollIntoView({ 
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+
+    function logout() {
+        if (confirm('Are you sure you want to logout?')) {
+            document.getElementById('admin-container').style.display = 'none';
+            document.getElementById('login-form').style.display = 'block';
+            document.getElementById('admin-password').value = '';
+        }
+    }
+    </script>
+</body>
+</html>

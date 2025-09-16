@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Order Record Keeping</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="orders.html">Orders</a>
+        <a href="history.html">Order History</a>
+        <a href="reports.html">Reports</a>
+    </nav>
+    <div class="container">
+        <h1>Food Order Record Keeping</h1>
+        <section id="order-form-section">
+            <!-- Employee Info Form -->
+            <form id="employee-form">
+                <h2>Employee Information</h2>
+                <input type="text" id="employee-name" placeholder="Name" required>
+                <input type="tel" id="employee-phone" placeholder="Phone" required>
+                <input type="email" id="employee-email" placeholder="Email" required>
+            </form>
+            <!-- Food Menu and Order -->
+            <form id="order-form">
+                <h2>Order Details</h2>
+                <div id="food-menu"></div>
+                <div class="totals">
+                    <span>Subtotal: $<span id="subtotal">0.00</span></span>
+                    <span>Tax: $<span id="tax">0.00</span></span>
+                    <span>Total: $<span id="total">0.00</span></span>
+                </div>
+                <label for="payment-method">Payment Method:</label>
+                <select id="payment-method" required>
+                    <option value="">Select</option>
+                    <option value="cash">Cash</option>
+                    <option value="credit">Credit Card</option>
+                    <option value="bank">Bank Transfer</option>
+                </select>
+                <button type="submit">Submit Order</button>
+            </form>
+        </section>
+        <section id="order-history-section">
+            <h2>Order History</h2>
+            <input type="text" id="search-orders" placeholder="Search orders...">
+            <button id="clear-data">Clear All Data</button>
+            <button id="export-data">Export Data</button>
+            <div id="order-history"></div>
+        </section>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

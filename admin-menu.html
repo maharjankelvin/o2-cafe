@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Management - O2 Cafe Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-warning { color: #b71c1c; font-weight: bold; margin-bottom: 18px; }
+        .admin-section { margin-bottom: 32px; }
+        .admin-nav {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            padding: 15px 0;
+            margin-bottom: 20px;
+            border-radius: 12px;
+        }
+        .admin-nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            margin: 0 5px;
+            border-radius: 6px;
+            transition: background 0.3s ease;
+        }
+        .admin-nav a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .admin-nav a.active {
+            background: rgba(255,255,255,0.3);
+            font-weight: bold;
+        }
+        .menu-list {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 15px;
+        }
+        .menu-item {
+            background: #fff8e1;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #ff9800;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .menu-item-info h4 {
+            margin: 0 0 5px 0;
+            color: #e65100;
+        }
+        .menu-item-info .price {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #4caf50;
+        }
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-edit {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-remove {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-edit:hover {
+            background: #1976d2;
+        }
+        .btn-remove:hover {
+            background: #d32f2f;
+        }
+        .form-section {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .price-input {
+            position: relative;
+        }
+        .price-input::before {
+            content: 'Rs.';
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-weight: bold;
+        }
+        .price-input input {
+            padding-left: 40px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="admin-dashboard.html">← Admin Dashboard</a>
+        <a href="index.html">Main App</a>
+        <a href="#" onclick="logout()" style="color: #ff5722;">Logout</a>
+    </nav>
+
+    <div class="admin-nav" style="text-align: center;">
+        <a href="admin-employees.html">👥 Employees</a>
+        <a href="admin-menu.html" class="active">🍽️ Menu</a>
+        <a href="admin-orders.html">📋 Orders</a>
+        <a href="admin-data.html">💾 Data</a>
+    </div>
+
+    <div class="container" id="admin-container">
+        <h1>Menu Management</h1>
+        <div class="admin-warning">Manage food items and pricing for the O2 Cafe menu.</div>
+
+        <div class="form-section">
+            <h2>Add/Edit Menu Item</h2>
+            <form id="admin-food-form" style="display:grid;grid-template-columns:2fr 1fr auto;gap:15px;align-items:end;">
+                <div>
+                    <label for="admin-food-name">Food Item Name</label>
+                    <input type="text" id="admin-food-name" placeholder="Enter food item name" required>
+                </div>
+                <div class="price-input">
+                    <label for="admin-food-price">Price (Rs.)</label>
+                    <input type="number" id="admin-food-price" placeholder="0.00" min="0" step="0.01" required>
+                </div>
+                <button type="submit" id="submit-btn">Add Item</button>
+            </form>
+        </div>
+
+        <div class="admin-section">
+            <h2>Menu Items</h2>
+            <div id="admin-food-list" class="menu-list">
+                <p>Loading menu items...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check admin authentication
+        if (sessionStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'admin-dashboard.html';
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                sessionStorage.removeItem('adminLoggedIn');
+                window.location.href = 'admin-dashboard.html';
+            }
+        }
+
+        // Menu management functions
+        function getAdminMenu() {
+            return JSON.parse(localStorage.getItem('menu') || 'null') || (window.FOOD_MENU || []);
+        }
+
+        function setAdminMenu(menu) {
+            localStorage.setItem('menu', JSON.stringify(menu));
+            window.FOOD_MENU = menu;
+        }
+
+        function renderAdminFoodList() {
+            const listDiv = document.getElementById('admin-food-list');
+            if (!listDiv) return;
+            const menu = getAdminMenu();
+            if (!menu.length) {
+                listDiv.innerHTML = '<p style="text-align:center;color:#666;padding:20px;">No menu items found. Add your first food item above.</p>';
+                return;
+            }
+            listDiv.innerHTML = menu.map((item, idx) =>
+                `<div class="menu-item">
+                    <div class="menu-item-info">
+                        <h4>🍽️ ${item.name}</h4>
+                        <div class="price">Rs.${item.price.toFixed(2)}</div>
+                    </div>
+                    <div class="btn-group">
+                        <button data-idx="${idx}" class="btn-edit edit-food">✏️ Edit</button>
+                        <button data-idx="${idx}" class="btn-remove remove-food">🗑️ Remove</button>
+                    </div>
+                </div>`
+            ).join('');
+            
+            // Add event listeners
+            listDiv.querySelectorAll('.remove-food').forEach(btn => {
+                btn.onclick = function() {
+                    if(confirm('Are you sure you want to remove this food item?')) {
+                        menu.splice(parseInt(this.getAttribute('data-idx')), 1);
+                        setAdminMenu(menu);
+                        renderAdminFoodList();
+                    }
+                };
+            });
+            
+            listDiv.querySelectorAll('.edit-food').forEach(btn => {
+                btn.onclick = function() {
+                    const idx = parseInt(this.getAttribute('data-idx'));
+                    const item = menu[idx];
+                    document.getElementById('admin-food-name').value = item.name;
+                    document.getElementById('admin-food-price').value = item.price;
+                    document.getElementById('admin-food-form').setAttribute('data-edit', idx);
+                    document.getElementById('submit-btn').textContent = 'Update Item';
+                    document.getElementById('admin-food-form').scrollIntoView({behavior:'smooth'});
+                };
+            });
+        }
+
+        // Form submission
+        document.getElementById('admin-food-form').onsubmit = function(e) {
+            e.preventDefault();
+            const name = document.getElementById('admin-food-name').value.trim();
+            const price = parseFloat(document.getElementById('admin-food-price').value);
+            let menu = getAdminMenu();
+            const editIdx = this.getAttribute('data-edit');
+            
+            if(editIdx !== null && editIdx !== undefined && editIdx !== '') {
+                menu[parseInt(editIdx)] = {name, price};
+                this.removeAttribute('data-edit');
+                document.getElementById('submit-btn').textContent = 'Add Item';
+            } else {
+                menu.push({name, price});
+            }
+            
+            setAdminMenu(menu);
+            this.reset();
+            renderAdminFoodList();
+            
+            // Show success message
+            const btn = document.getElementById('submit-btn');
+            const originalText = btn.textContent;
+            btn.textContent = '✅ Saved!';
+            btn.style.background = '#4caf50';
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '';
+            }, 2000);
+        };
+
+        // Initialize
+        renderAdminFoodList();
+    </script>
+</body>
+</html>

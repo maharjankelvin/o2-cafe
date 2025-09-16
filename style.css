@@ -1,0 +1,461 @@
+/* Improved dropdown and input field styles */
+input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 2px solid #e1e8ed;
+    font-size: 0.95em;
+    outline: none;
+    background: #ffffff;
+    margin-bottom: 0;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+    font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+    color: #2c3e50;
+    min-height: 36px;
+    max-height: 40px;
+}
+
+input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    border: 2px solid #1976d2;
+    box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.12);
+    background: #fafbfc;
+    transform: translateY(-1px);
+}
+
+input[type="text"]::placeholder, input[type="number"]::placeholder {
+    color: #95a5a6;
+    font-style: italic;
+}
+
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background: #ffffff url('data:image/svg+xml;utf8,<svg fill="%231976d2" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat right 10px center/16px 16px;
+    padding-right: 32px;
+    cursor: pointer;
+}
+
+select:invalid {
+    color: #b0b0b0;
+}
+
+button {
+    background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 16px rgba(25, 118, 210, 0.3);
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 1.05em;
+}
+
+button:hover {
+    background: linear-gradient(135deg, #1565c0 0%, #1976d2 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(25, 118, 210, 0.4);
+}
+
+button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(25, 118, 210, 0.3);
+}
+.vertical-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.vertical-actions {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+    display: flex;
+    margin-top: 18px;
+}
+.food-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    max-height: 250px;
+    overflow-y: auto;
+    border: 1px solid #e8eef2;
+}
+.food-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #f0f4f8;
+    font-size: 1.05em;
+    transition: background 0.2s ease;
+    color: #2c3e50;
+}
+.food-list li:hover {
+    background: linear-gradient(135deg, #f8fafe 0%, #e8f4fd 100%);
+}
+.food-list li:last-child {
+    border-bottom: none;
+}
+.food-list input[type="number"] {
+    width: 50px;
+    font-size: 1em;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1.5px solid #e1e8ed;
+    margin-right: 8px;
+    text-align: center;
+    background: #ffffff;
+    transition: all 0.2s ease;
+    font-weight: 600;
+    color: #2c3e50;
+}
+.food-list input[type="number"]:focus {
+    border-color: #1976d2;
+    box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.15);
+    background: #fafbfc;
+}
+/* Order Entry Card UI */
+.order-entry-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafe 100%);
+    border-radius: 20px;
+    box-shadow: 0 8px 40px rgba(25, 118, 210, 0.12), 0 2px 10px rgba(0, 0, 0, 0.08);
+    padding: 36px 28px 32px 28px;
+    max-width: 650px;
+    margin: 20px auto;
+    border: 1px solid rgba(25, 118, 210, 0.08);
+    position: relative;
+    overflow: hidden;
+}
+
+.order-entry-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #1976d2, #42a5f5, #1976d2);
+    border-radius: 20px 20px 0 0;
+}
+
+.form-section {
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    border: 1px solid #f0f4f8;
+    transition: all 0.3s ease;
+}
+
+.form-section:hover {
+    box-shadow: 0 4px 16px rgba(25, 118, 210, 0.08);
+    transform: translateY(-1px);
+}
+
+.form-section label {
+    color: #2c3e50;
+    font-weight: 600;
+    font-size: 1.1em;
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+}
+
+.employee-details {
+    color: #1976d2;
+    font-size: 1.05em;
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: #e3f2fd;
+    border-radius: 8px;
+    border-left: 4px solid #1976d2;
+    font-weight: 500;
+}
+
+.order-summary {
+    background: linear-gradient(135deg, #e8f5e8 0%, #f1f8e9 100%);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    color: #2e7d32;
+    font-weight: 600;
+    display: none;
+    border: 1px solid #c8e6c9;
+    box-shadow: 0 2px 8px rgba(76, 175, 80, 0.1);
+}
+
+.totals {
+    background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    border: 1px solid #ffcc02;
+    text-align: center;
+    font-size: 1.3em;
+    color: #e65100;
+    box-shadow: 0 2px 12px rgba(255, 152, 0, 0.15);
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.clear-btn {
+    background: linear-gradient(135deg, #f44336 0%, #e53935 100%);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-weight: 600;
+    font-size: 1.05em;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(244, 67, 54, 0.3);
+    letter-spacing: 0.5px;
+}
+
+.clear-btn:hover {
+    background: linear-gradient(135deg, #d32f2f 0%, #c62828 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(244, 67, 54, 0.4);
+}
+
+.food-row input[type="number"] {
+    width: 60px;
+    font-size: 1.1em;
+    padding: 7px 8px;
+    border-radius: 5px;
+    border: 1.5px solid #cfd8dc;
+    margin-right: 8px;
+}
+
+.food-row label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+/* Navbar styles */
+.navbar {
+    display: flex;
+    gap: 20px;
+    background: #222;
+    padding: 12px 24px;
+    margin-bottom: 24px;
+    border-radius: 8px 8px 0 0;
+}
+.navbar a {
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 6px 12px;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+.navbar a:hover, .navbar a.active {
+    background: #007bff;
+}
+/* style.css - Food Order Record Keeping */
+body {
+    font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+    background: linear-gradient(120deg, #f7fafc 0%, #e3e9f7 100%);
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 900px;
+    margin: 40px auto;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 6px 32px rgba(0,0,0,0.10);
+    padding: 32px 28px 28px 28px;
+    position: relative;
+}
+
+h1 {
+    text-align: center;
+    color: #1a237e;
+    font-size: 2.2em;
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+}
+
+form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 28px;
+    background: #f5f7fa;
+    border-radius: 10px;
+    padding: 18px 16px 10px 16px;
+    box-shadow: 0 1px 4px rgba(30,60,90,0.04);
+}
+
+input, select, button {
+    padding: 12px 14px;
+    border-radius: 6px;
+    border: 1px solid #cfd8dc;
+    font-size: 1em;
+    outline: none;
+    transition: border 0.2s, box-shadow 0.2s;
+}
+
+input:focus, select:focus {
+    border: 1.5px solid #1976d2;
+    box-shadow: 0 0 0 2px #e3f2fd;
+}
+
+input, select {
+    flex: 1 1 220px;
+    background: #f9fbfd;
+}
+
+button {
+    background: linear-gradient(90deg, #1976d2 60%, #42a5f5 100%);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(25, 118, 210, 0.08);
+    transition: background 0.2s, transform 0.1s;
+}
+
+button:hover {
+    background: linear-gradient(90deg, #1565c0 60%, #1976d2 100%);
+    transform: translateY(-2px) scale(1.03);
+}
+
+.navbar {
+    display: flex;
+    gap: 24px;
+    background: #222b45;
+    padding: 16px 32px;
+    margin-bottom: 32px;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 2px 8px rgba(30,60,90,0.07);
+    justify-content: center;
+}
+.navbar a {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 1.08em;
+    transition: background 0.2s, color 0.2s;
+}
+.navbar a:hover, .navbar a.active {
+    background: #1976d2;
+    color: #fff;
+}
+
+#food-menu {
+    width: 100%;
+    margin-bottom: 14px;
+}
+.food-row {
+    margin-bottom: 8px;
+    font-size: 1.08em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.totals {
+    display: flex;
+    gap: 32px;
+    margin: 16px 0 10px 0;
+    font-size: 1.1em;
+    color: #263238;
+    font-weight: 500;
+}
+
+#order-history {
+    margin-top: 24px;
+}
+
+.order-card {
+    background: linear-gradient(90deg, #f5f7fa 80%, #e3e9f7 100%);
+    border-radius: 10px;
+    padding: 18px 18px 12px 18px;
+    margin-bottom: 18px;
+    border-left: 7px solid #1976d2;
+    box-shadow: 0 2px 10px rgba(30,60,90,0.06);
+    transition: box-shadow 0.2s;
+}
+.order-card:hover {
+    box-shadow: 0 4px 18px rgba(25, 118, 210, 0.13);
+}
+
+.payment-cash { border-left-color: #43a047 !important; }
+.payment-credit { border-left-color: #ffc107 !important; }
+.payment-bank { border-left-color: #00bcd4 !important; }
+
+ul {
+    padding-left: 18px;
+    margin: 0 0 10px 0;
+}
+li {
+    margin-bottom: 7px;
+    font-size: 1.08em;
+}
+.remove-employee {
+    background: #e53935;
+    color: #fff;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 4px;
+    margin-left: 10px;
+    font-size: 0.98em;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.remove-employee:hover {
+    background: #b71c1c;
+}
+
+.vertical-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.vertical-actions {
+    flex-direction: row;
+    gap: 12px;
+    align-items: stretch;
+    display: flex;
+    margin-top: 18px;
+    justify-content: space-between;
+}
+
+.vertical-actions button {
+    flex: 1;
+    min-height: 48px;
+}
+
+@media (max-width: 900px) {
+    .container { padding: 10px; }
+    .navbar { padding: 10px 4px; gap: 10px; }
+}
+@media (max-width: 600px) {
+    .container { padding: 4px; }
+    form { flex-direction: column; gap: 10px; padding: 10px 6px 6px 6px; }
+    .totals { flex-direction: column; gap: 8px; }
+    .navbar { flex-direction: column; align-items: stretch; gap: 6px; }
+    h1 { font-size: 1.3em; }
+}

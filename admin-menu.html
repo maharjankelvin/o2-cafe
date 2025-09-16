@@ -138,6 +138,18 @@
             </form>
         </div>
 
+        <div class="form-section">
+            <h2>Bulk Add Menu Items</h2>
+            <p>Add multiple food items at once. Enter one item per line in the format: <strong>Item Name, Price</strong></p>
+            <textarea id="bulk-menu-input" placeholder="Momo, 150.00&#10;Fried Rice, 200.50&#10;Chicken Curry, 350.75&#10;..." style="width: 100%; height: 120px; margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-family: monospace;"></textarea>
+            <div style="margin-bottom: 15px;">
+                <button onclick="bulkAddMenuItems()" class="btn-import" style="background: #ff9800; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-right: 10px;">📥 Add All Menu Items</button>
+                <span style="margin: 0 10px;">or</span>
+                <input type="file" id="menu-csv-file" accept=".csv" style="margin-right: 10px;">
+                <button onclick="importMenuFromCSV()" style="background: #2196f3; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: bold;">📁 Import from CSV</button>
+            </div>
+        </div>
+
         <div class="admin-section">
             <h2>Menu Items</h2>
             <div id="admin-food-list" class="menu-list">
@@ -245,6 +257,114 @@
                 btn.style.background = '';
             }, 2000);
         };
+
+        // Bulk add menu items function
+        function bulkAddMenuItems() {
+            const textarea = document.getElementById('bulk-menu-input');
+            const lines = textarea.value.trim().split('\n').filter(line => line.trim());
+            
+            if (lines.length === 0) {
+                alert('Please enter menu item data in the textarea.');
+                return;
+            }
+            
+            let menu = getAdminMenu();
+            let successCount = 0;
+            let errorCount = 0;
+            const errors = [];
+            
+            lines.forEach((line, index) => {
+                const parts = line.split(',').map(part => part.trim());
+                if (parts.length === 2) {
+                    const [name, priceStr] = parts;
+                    const price = parseFloat(priceStr);
+                    if (name && !isNaN(price) && price >= 0) {
+                        menu.push({name, price});
+                        successCount++;
+                    } else {
+                        errorCount++;
+                        errors.push(`Line ${index + 1}: Invalid name or price`);
+                    }
+                } else {
+                    errorCount++;
+                    errors.push(`Line ${index + 1}: Invalid format (expected: Item Name, Price)`);
+                }
+            });
+            
+            setAdminMenu(menu);
+            renderAdminFoodList();
+            textarea.value = '';
+            
+            let message = `✅ Successfully added ${successCount} menu items.`;
+            if (errorCount > 0) {
+                message += `\n⚠️ ${errorCount} errors occurred:\n${errors.join('\n')}`;
+            }
+            alert(message);
+        }
+
+        // Import menu items from CSV
+        function importMenuFromCSV() {
+            const fileInput = document.getElementById('menu-csv-file');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a CSV file to import.');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const csvContent = e.target.result;
+                    const lines = csvContent.split('\n').filter(line => line.trim());
+                    
+                    // Skip header row if it contains 'Item', 'Name', 'Price'
+                    let startIndex = 0;
+                    if (lines.length > 0 && (lines[0].toLowerCase().includes('item') || lines[0].toLowerCase().includes('name'))) {
+                        startIndex = 1;
+                    }
+                    
+                    const dataLines = lines.slice(startIndex);
+                    let menu = getAdminMenu();
+                    let successCount = 0;
+                    let errorCount = 0;
+                    const errors = [];
+                    
+                    dataLines.forEach((line, index) => {
+                        // Parse CSV line (handle quoted fields)
+                        const parts = line.split(',').map(part => part.trim().replace(/^"|"$/g, ''));
+                        if (parts.length >= 2) {
+                            const [name, priceStr] = parts;
+                            const price = parseFloat(priceStr);
+                            if (name && !isNaN(price) && price >= 0) {
+                                menu.push({name, price});
+                                successCount++;
+                            } else {
+                                errorCount++;
+                                errors.push(`Line ${index + startIndex + 1}: Invalid name or price`);
+                            }
+                        } else if (line.trim()) {
+                            errorCount++;
+                            errors.push(`Line ${index + startIndex + 1}: Invalid format`);
+                        }
+                    });
+                    
+                    setAdminMenu(menu);
+                    renderAdminFoodList();
+                    fileInput.value = '';
+                    
+                    let message = `✅ Successfully imported ${successCount} menu items.`;
+                    if (errorCount > 0) {
+                        message += `\n⚠️ ${errorCount} errors occurred:\n${errors.slice(0, 5).join('\n')}`;
+                        if (errors.length > 5) message += '\n... and more';
+                    }
+                    alert(message);
+                } catch (error) {
+                    alert('Error reading CSV file: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
 
         // Initialize
         renderAdminFoodList();

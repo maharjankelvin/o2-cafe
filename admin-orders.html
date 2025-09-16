@@ -180,6 +180,48 @@
                 <p>Loading orders...</p>
             </div>
         </div>
+
+        <!-- Edit Order Modal -->
+        <div id="edit-order-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 12px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                <h2>Edit Order</h2>
+                <form id="edit-order-form">
+                    <div style="margin-bottom: 15px;">
+                        <label for="edit-employee-name"><strong>Employee Name:</strong></label>
+                        <input type="text" id="edit-employee-name" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;" required>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label for="edit-employee-email"><strong>Employee Email:</strong></label>
+                        <input type="email" id="edit-employee-email" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;" required>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label for="edit-employee-phone"><strong>Employee Phone:</strong></label>
+                        <input type="tel" id="edit-employee-phone" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;" required>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label for="edit-payment-method"><strong>Payment Method:</strong></label>
+                        <select id="edit-payment-method" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px;" required>
+                            <option value="cash">Cash</option>
+                            <option value="credit">Credit Card</option>
+                            <option value="bank">Bank Transfer</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label><strong>Order Items:</strong></label>
+                        <div id="edit-items-container" style="border: 1px solid #ddd; border-radius: 4px; padding: 10px; margin-top: 5px; max-height: 200px; overflow-y: auto;">
+                            <!-- Items will be populated here -->
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 20px; padding: 10px; background: #f5f5f5; border-radius: 4px;">
+                        <strong>Total: Rs.<span id="edit-order-total">0.00</span></strong>
+                    </div>
+                    <div style="text-align: right;">
+                        <button type="button" onclick="closeEditModal()" style="background: #666; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; margin-right: 10px;">Cancel</button>
+                        <button type="submit" style="background: #4caf50; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -258,6 +300,7 @@
                     </div>
                     
                     <div style="text-align: right;">
+                        <button data-idx="${idx}" class="btn-edit edit-order" style="background: #2196f3; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-right: 10px;">✏️ Edit Order</button>
                         <button data-idx="${idx}" class="btn-delete remove-order">🗑️ Delete Order</button>
                     </div>
                 </div>`;
@@ -285,6 +328,253 @@
                     }
                 };
             });
+
+            // Add event listeners for edit buttons
+            listDiv.querySelectorAll('.edit-order').forEach(btn => {
+                btn.onclick = function() {
+                    const originalOrders = JSON.parse(localStorage.getItem('orders') || '[]');
+                    const sortedOrders = [...originalOrders].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                    const orderToEdit = sortedOrders[parseInt(this.getAttribute('data-idx'))];
+                    
+                    if (orderToEdit) {
+                        editOrder(orderToEdit);
+                    }
+                };
+            });
+        }
+
+        // Edit order functionality
+        let currentEditOrder = null;
+
+        function editOrder(order) {
+            currentEditOrder = order;
+            
+            // Populate form fields
+            document.getElementById('edit-employee-name').value = order.employeeName;
+            document.getElementById('edit-employee-email').value = order.employeeEmail;
+            document.getElementById('edit-employee-phone').value = order.employeePhone;
+            document.getElementById('edit-payment-method').value = order.paymentMethod;
+            
+            // Populate items
+            populateEditItems(order.items);
+            
+            // Show modal
+            document.getElementById('edit-order-modal').style.display = 'block';
+        }
+
+        function populateEditItems(orderItems) {
+            const container = document.getElementById('edit-items-container');
+            const menu = JSON.parse(localStorage.getItem('menu') || '[]');
+            
+            container.innerHTML = '';
+            let total = 0;
+
+            orderItems.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.style.cssText = 'display: flex; align-items: center; margin-bottom: 10px; padding: 8px; border: 1px solid #eee; border-radius: 4px;';
+                
+                itemDiv.innerHTML = `
+                    <select onchange="updateEditItem(${index})" style="flex: 1; margin-right: 10px; padding: 4px; border: 1px solid #ddd; border-radius: 4px;">
+                        ${menu.map(menuItem => 
+                            `<option value="${menuItem.name}" data-price="${menuItem.price}" ${menuItem.name === item.name ? 'selected' : ''}>${menuItem.name} - Rs.${menuItem.price}</option>`
+                        ).join('')}
+                    </select>
+                    <input type="number" value="${item.quantity}" min="1" onchange="updateEditItem(${index})" style="width: 60px; margin-right: 10px; padding: 4px; border: 1px solid #ddd; border-radius: 4px;">
+                    <span style="width: 80px; text-align: right; margin-right: 10px;">Rs.${(item.price * item.quantity).toFixed(2)}</span>
+                    <button type="button" onclick="removeEditItem(${index})" style="background: #f44336; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">Remove</button>
+                `;
+                
+                container.appendChild(itemDiv);
+                total += item.price * item.quantity;
+            });
+
+            // Add new item button
+            const addButton = document.createElement('button');
+            addButton.type = 'button';
+            addButton.textContent = '+ Add Item';
+            addButton.style.cssText = 'background: #2196f3; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; width: 100%; margin-top: 10px;';
+            addButton.onclick = addEditItem;
+            container.appendChild(addButton);
+
+            document.getElementById('edit-order-total').textContent = total.toFixed(2);
+        }
+
+        function updateEditItem(index) {
+            const container = document.getElementById('edit-items-container');
+            const itemDivs = container.querySelectorAll('div');
+            const itemDiv = itemDivs[index];
+            
+            if (!itemDiv) return;
+
+            const select = itemDiv.querySelector('select');
+            const quantityInput = itemDiv.querySelector('input[type="number"]');
+            const priceSpan = itemDiv.querySelector('span');
+            
+            const selectedOption = select.options[select.selectedIndex];
+            const price = parseFloat(selectedOption.dataset.price);
+            const quantity = parseInt(quantityInput.value);
+            
+            priceSpan.textContent = `Rs.${(price * quantity).toFixed(2)}`;
+            updateEditTotal();
+        }
+
+        function removeEditItem(index) {
+            const container = document.getElementById('edit-items-container');
+            const itemDivs = container.querySelectorAll('div');
+            if (itemDivs[index]) {
+                itemDivs[index].remove();
+                populateEditItemsFromDOM();
+            }
+        }
+
+        function addEditItem() {
+            const menu = JSON.parse(localStorage.getItem('menu') || '[]');
+            if (menu.length === 0) {
+                alert('No menu items available');
+                return;
+            }
+
+            const container = document.getElementById('edit-items-container');
+            const addButton = container.querySelector('button');
+            
+            const itemDiv = document.createElement('div');
+            itemDiv.style.cssText = 'display: flex; align-items: center; margin-bottom: 10px; padding: 8px; border: 1px solid #eee; border-radius: 4px;';
+            
+            const index = container.querySelectorAll('div').length;
+            
+            itemDiv.innerHTML = `
+                <select onchange="updateEditItem(${index})" style="flex: 1; margin-right: 10px; padding: 4px; border: 1px solid #ddd; border-radius: 4px;">
+                    ${menu.map(menuItem => 
+                        `<option value="${menuItem.name}" data-price="${menuItem.price}">${menuItem.name} - Rs.${menuItem.price}</option>`
+                    ).join('')}
+                </select>
+                <input type="number" value="1" min="1" onchange="updateEditItem(${index})" style="width: 60px; margin-right: 10px; padding: 4px; border: 1px solid #ddd; border-radius: 4px;">
+                <span style="width: 80px; text-align: right; margin-right: 10px;">Rs.${menu[0].price.toFixed(2)}</span>
+                <button type="button" onclick="removeEditItem(${index})" style="background: #f44336; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">Remove</button>
+            `;
+            
+            container.insertBefore(itemDiv, addButton);
+            updateEditTotal();
+        }
+
+        function populateEditItemsFromDOM() {
+            const container = document.getElementById('edit-items-container');
+            const itemDivs = container.querySelectorAll('div');
+            
+            // Update onclick handlers for proper indexing
+            itemDivs.forEach((div, index) => {
+                const select = div.querySelector('select');
+                const input = div.querySelector('input[type="number"]');
+                const button = div.querySelector('button');
+                
+                if (select) select.setAttribute('onchange', `updateEditItem(${index})`);
+                if (button) button.setAttribute('onclick', `removeEditItem(${index})`);
+            });
+            
+            updateEditTotal();
+        }
+
+        function updateEditTotal() {
+            const container = document.getElementById('edit-items-container');
+            const itemDivs = container.querySelectorAll('div');
+            let total = 0;
+
+            itemDivs.forEach(div => {
+                const select = div.querySelector('select');
+                const quantityInput = div.querySelector('input[type="number"]');
+                
+                if (select && quantityInput) {
+                    const selectedOption = select.options[select.selectedIndex];
+                    const price = parseFloat(selectedOption.dataset.price);
+                    const quantity = parseInt(quantityInput.value);
+                    total += price * quantity;
+                }
+            });
+
+            document.getElementById('edit-order-total').textContent = total.toFixed(2);
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-order-modal').style.display = 'none';
+            currentEditOrder = null;
+        }
+
+        // Handle edit form submission
+        document.getElementById('edit-order-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!currentEditOrder) return;
+
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            const orderIndex = orders.findIndex(o => o.timestamp === currentEditOrder.timestamp);
+            
+            if (orderIndex === -1) {
+                alert('Order not found');
+                return;
+            }
+
+            // Get form data
+            const employeeName = document.getElementById('edit-employee-name').value;
+            const employeeEmail = document.getElementById('edit-employee-email').value;
+            const employeePhone = document.getElementById('edit-employee-phone').value;
+            const paymentMethod = document.getElementById('edit-payment-method').value;
+
+            // Get items from form
+            const container = document.getElementById('edit-items-container');
+            const itemDivs = container.querySelectorAll('div');
+            const items = [];
+
+            itemDivs.forEach(div => {
+                const select = div.querySelector('select');
+                const quantityInput = div.querySelector('input[type="number"]');
+                
+                if (select && quantityInput) {
+                    const selectedOption = select.options[select.selectedIndex];
+                    const name = selectedOption.value;
+                    const price = parseFloat(selectedOption.dataset.price);
+                    const quantity = parseInt(quantityInput.value);
+                    
+                    items.push({ name, price, quantity });
+                }
+            });
+
+            if (items.length === 0) {
+                alert('Please add at least one item to the order');
+                return;
+            }
+
+            // Calculate total
+            const total = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            // Update order
+            orders[orderIndex] = {
+                ...orders[orderIndex],
+                employeeName,
+                employeeEmail,
+                employeePhone,
+                paymentMethod,
+                items,
+                total,
+                lastModified: new Date().toISOString()
+            };
+
+            // Save to localStorage
+            localStorage.setItem('orders', JSON.stringify(orders));
+
+            // Close modal and refresh display
+            closeEditModal();
+            renderAdminOrderList();
+            calculateOrderStats();
+            
+            alert('Order updated successfully!');
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('edit-order-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeEditModal();
+            }
+        });
         }
 
         // Initialize

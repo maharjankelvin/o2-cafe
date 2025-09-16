@@ -123,6 +123,18 @@
             </form>
         </div>
 
+        <div class="form-section">
+            <h2>Bulk Add Employees</h2>
+            <p>Add multiple employees at once. Enter one employee per line in the format: <strong>Name, Phone, Email</strong></p>
+            <textarea id="bulk-employee-input" placeholder="John Doe, 9841234567, john@example.com&#10;Jane Smith, 9857654321, jane@example.com&#10;..." style="width: 100%; height: 120px; margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-family: monospace;"></textarea>
+            <div style="margin-bottom: 15px;">
+                <button onclick="bulkAddEmployees()" class="btn-import" style="background: #4caf50; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-right: 10px;">📥 Add All Employees</button>
+                <span style="margin: 0 10px;">or</span>
+                <input type="file" id="employee-csv-file" accept=".csv" style="margin-right: 10px;">
+                <button onclick="importEmployeesFromCSV()" style="background: #2196f3; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: bold;">📁 Import from CSV</button>
+            </div>
+        </div>
+
         <div class="admin-section">
             <h2>Employee List</h2>
             <div id="admin-employee-list" class="employee-list">
@@ -222,6 +234,112 @@
                 btn.style.background = '';
             }, 2000);
         };
+
+        // Bulk add employees function
+        function bulkAddEmployees() {
+            const textarea = document.getElementById('bulk-employee-input');
+            const lines = textarea.value.trim().split('\n').filter(line => line.trim());
+            
+            if (lines.length === 0) {
+                alert('Please enter employee data in the textarea.');
+                return;
+            }
+            
+            let employees = JSON.parse(localStorage.getItem('employees')||'[]');
+            let successCount = 0;
+            let errorCount = 0;
+            const errors = [];
+            
+            lines.forEach((line, index) => {
+                const parts = line.split(',').map(part => part.trim());
+                if (parts.length === 3) {
+                    const [name, phone, email] = parts;
+                    if (name && phone && email) {
+                        employees.push({name, phone, email});
+                        successCount++;
+                    } else {
+                        errorCount++;
+                        errors.push(`Line ${index + 1}: Missing required fields`);
+                    }
+                } else {
+                    errorCount++;
+                    errors.push(`Line ${index + 1}: Invalid format (expected: Name, Phone, Email)`);
+                }
+            });
+            
+            localStorage.setItem('employees', JSON.stringify(employees));
+            renderAdminEmployeeList();
+            textarea.value = '';
+            
+            let message = `✅ Successfully added ${successCount} employees.`;
+            if (errorCount > 0) {
+                message += `\n⚠️ ${errorCount} errors occurred:\n${errors.join('\n')}`;
+            }
+            alert(message);
+        }
+
+        // Import employees from CSV
+        function importEmployeesFromCSV() {
+            const fileInput = document.getElementById('employee-csv-file');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a CSV file to import.');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const csvContent = e.target.result;
+                    const lines = csvContent.split('\n').filter(line => line.trim());
+                    
+                    // Skip header row if it contains 'Name', 'Phone', 'Email'
+                    let startIndex = 0;
+                    if (lines.length > 0 && lines[0].toLowerCase().includes('name')) {
+                        startIndex = 1;
+                    }
+                    
+                    const dataLines = lines.slice(startIndex);
+                    let employees = JSON.parse(localStorage.getItem('employees')||'[]');
+                    let successCount = 0;
+                    let errorCount = 0;
+                    const errors = [];
+                    
+                    dataLines.forEach((line, index) => {
+                        // Parse CSV line (handle quoted fields)
+                        const parts = line.split(',').map(part => part.trim().replace(/^"|"$/g, ''));
+                        if (parts.length >= 3) {
+                            const [name, phone, email] = parts;
+                            if (name && phone && email) {
+                                employees.push({name, phone, email});
+                                successCount++;
+                            } else {
+                                errorCount++;
+                                errors.push(`Line ${index + startIndex + 1}: Missing required fields`);
+                            }
+                        } else if (line.trim()) {
+                            errorCount++;
+                            errors.push(`Line ${index + startIndex + 1}: Invalid format`);
+                        }
+                    });
+                    
+                    localStorage.setItem('employees', JSON.stringify(employees));
+                    renderAdminEmployeeList();
+                    fileInput.value = '';
+                    
+                    let message = `✅ Successfully imported ${successCount} employees.`;
+                    if (errorCount > 0) {
+                        message += `\n⚠️ ${errorCount} errors occurred:\n${errors.slice(0, 5).join('\n')}`;
+                        if (errors.length > 5) message += '\n... and more';
+                    }
+                    alert(message);
+                } catch (error) {
+                    alert('Error reading CSV file: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
 
         // Initialize
         renderAdminEmployeeList();
